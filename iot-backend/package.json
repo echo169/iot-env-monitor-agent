@@ -1,0 +1,28 @@
+{
+  "name": "iot-backend",
+  "version": "1.0.0",
+  "description": "4G Gateway IoT Backend with Agent Service",
+  "main": "getdata.js",
+  "scripts": {
+    "start": "node getdata.js",
+    "agent": "node agent-server.js",
+    "mcp": "node iot-mcp-server.mjs",
+    "scan": "node alert-scanner.js",
+    "mqtt": "node mqtt_subscriber.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "axios": "^1.14.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "mqtt": "^5.15.1",
+    "mysql2": "^3.20.0",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^6.9.0",
+    "zod": "^3.25.0"
+  }
+}

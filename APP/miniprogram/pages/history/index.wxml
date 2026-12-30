@@ -1,0 +1,101 @@
+<view class="container">
+  <view class="header">
+    <view class="title">历史数据查询</view>
+    <view class="back-btn" bindtap="goBack">返回</view>
+  </view>
+
+  <!-- 设备类型切换 -->
+  <view class="device-type-switcher">
+    <view class="type-item {{currentDeviceType === 'dust' ? 'active' : ''}}" 
+          bindtap="switchDeviceType" data-type="dust">工地扬尘</view>
+    <view class="type-item {{currentDeviceType === 'lora' ? 'active' : ''}}" 
+          bindtap="switchDeviceType" data-type="lora">Lora网关</view>
+  </view>
+
+  <view class="filter-bar">
+    <!-- Lora 节点选择 -->
+    <picker wx:if="{{currentDeviceType === 'lora'}}" 
+            bindchange="onNodeChange" value="{{selectedNodeIndex}}" range="{{loraNodeNames}}">
+      <view class="picker">
+        <text>节点: {{loraNodeNames[selectedNodeIndex]}}</text>
+      </view>
+    </picker>
+    <view wx:else class="picker">
+      <text>设备: 工地扬尘</text>
+    </view>
+
+    <picker mode="date" value="{{startDate}}" end="{{endDate}}" bindchange="onStartDateChange">
+      <view class="picker">
+        <text>开始: {{startDate}}</text>
+      </view>
+    </picker>
+
+    <picker mode="date" value="{{endDate}}" start="{{startDate}}" bindchange="onEndDateChange">
+      <view class="picker">
+        <text>结束: {{endDate}}</text>
+      </view>
+    </picker>
+
+    <view class="search-btn" bindtap="searchData">查询</view>
+  </view>
+
+  <view class="history-list">
+    <view class="history-item" wx:for="{{historyData}}" wx:key="id">
+      <view class="item-header">
+        <text class="node-tag">{{currentDeviceType === 'dust' ? '工地扬尘' : loraNodeNames[selectedNodeIndex]}}</text>
+        <text class="time-tag">{{item.created_at}}</text>
+      </view>
+
+      <view class="item-content">
+        <!-- 工地扬尘历史显示 -->
+        <block wx:if="{{currentDeviceType === 'dust'}}">
+          <view class="data-group">
+            <view class="data-row">
+              <text>温度: {{item.temperature}} °C</text>
+              <text>湿度: {{item.humidity}} %</text>
+              <text>噪声: {{item.noise}} dB</text>
+            </view>
+            <view class="data-row">
+              <text>PM2.5: {{item.pm25}} µg/m³</text>
+              <text>PM10: {{item.pm10}} µg/m³</text>
+              <text>气压: {{item.pressure}} hPa</text>
+            </view>
+            <view class="data-row">
+              <text>风速: {{item.wind_speed}} m/s</text>
+              <text>风向: {{item.wind_direction}}</text>
+            </view>
+          </view>
+        </block>
+
+        <!-- Lora 历史显示 -->
+        <block wx:if="{{currentDeviceType === 'lora'}}">
+          <view class="data-group">
+            <view class="group-title">环境及质量</view>
+            <view class="data-row">
+              <text>温度: {{item.temperature}} °C</text>
+              <text>湿度: {{item.humidity}} %</text>
+              <text>CO2: {{item.co2}} ppm</text>
+            </view>
+            <view class="data-row">
+              <text>CH2O: {{item.ch2o}} μg/m³</text>
+              <text>TVOC: {{item.tvoc}} μg/m³</text>
+              <text>PM2.5: {{item.pm25}} µg/m³</text>
+            </view>
+            <view class="data-row">
+              <text>PM10: {{item.pm10}} µg/m³</text>
+              <text>ADC1: {{item.adc1}} V</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{historyData.length === 0 && !loading}}">
+      <text>暂无数据</text>
+    </view>
+
+    <view class="loading" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,237 @@
+<view class="container">
+  <view class="user-info-section">
+    <view class="avatar-container">
+      <image class="avatar" src="{{userInfo.avatar}}" mode="aspectFill"></image>
+    </view>
+    <view class="user-details">
+      <text class="nickname">{{userInfo.nickname}}</text>
+      <text class="user-id">ID: {{userInfo.userId}}</text>
+    </view>
+  </view>
+
+  <view class="menu-section">
+    <view class="menu-item" wx:for="{{menuList}}" wx:key="title" bindtap="{{item.action}}">
+      <view class="menu-left">
+        <image class="menu-icon" src="{{item.icon}}" mode="aspectFit"></image>
+        <text class="menu-title">{{item.title}}</text>
+      </view>
+      <text wx:if="{{item.arrow}}" class="arrow-icon">›</text>
+    </view>
+  </view>
+
+  <view class="version-info">
+    <text class="version-text">版本 1.0.0</text>
+  </view>
+</view>
+
+<!-- 系统设置弹窗 -->
+<view class="settings-modal" wx:if="{{showSettingsModal}}" bindtap="hideSettingsModal">
+  <view class="settings-content" catchtap="stopPropagation">
+    <view class="settings-header">
+      <text class="settings-title">系统设置</text>
+      <text class="settings-close" bindtap="hideSettingsModal">✕</text>
+    </view>
+    <view class="settings-body">
+      
+      <!-- 主题设置 -->
+      <view class="settings-group">
+        <view class="settings-group-title">界面设置</view>
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">深色模式</text>
+            <text class="settings-desc">夜间护眼模式</text>
+          </view>
+          <switch class="settings-switch" checked="{{settings.darkMode}}" bindchange="onDarkModeChange" />
+        </view>
+        
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">字体大小</text>
+            <text class="settings-desc">调整显示字体大小</text>
+          </view>
+          <picker bindchange="onFontSizeChange" value="{{settings.fontSizeIndex}}" range="{{fontSizeOptions}}">
+            <view class="picker-value">{{fontSizeOptions[settings.fontSizeIndex]}} ›</view>
+          </picker>
+        </view>
+      </view>
+
+      <!-- 数据设置 -->
+      <view class="settings-group">
+        <view class="settings-group-title">数据管理</view>
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">自动刷新</text>
+            <text class="settings-desc">自动更新节点数据</text>
+          </view>
+          <switch class="settings-switch" checked="{{settings.autoRefresh}}" bindchange="onAutoRefreshChange" />
+        </view>
+        
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">刷新间隔</text>
+            <text class="settings-desc">数据更新时间间隔</text>
+          </view>
+          <picker bindchange="onRefreshIntervalChange" value="{{settings.refreshIntervalIndex}}" range="{{refreshIntervalOptions}}">
+            <view class="picker-value">{{refreshIntervalOptions[settings.refreshIntervalIndex]}} ›</view>
+          </picker>
+        </view>
+        
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">清除缓存</text>
+            <text class="settings-desc">清理应用缓存数据</text>
+          </view>
+          <view class="settings-action" bindtap="clearCache">
+            <text class="action-text">清除</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 通知设置 -->
+      <view class="settings-group">
+        <view class="settings-group-title">通知设置</view>
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">消息通知</text>
+            <text class="settings-desc">接收系统消息推送</text>
+          </view>
+          <switch class="settings-switch" checked="{{settings.notification}}" bindchange="onNotificationChange" />
+        </view>
+        
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">声音提醒</text>
+            <text class="settings-desc">开启提示音效</text>
+          </view>
+          <switch class="settings-switch" checked="{{settings.sound}}" bindchange="onSoundChange" />
+        </view>
+      </view>
+
+      <!-- 其他设置 -->
+      <view class="settings-group">
+        <view class="settings-group-title">其他</view>
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">关于应用</text>
+            <text class="settings-desc">版本信息和帮助</text>
+          </view>
+          <view class="settings-action" bindtap="showAbout">
+            <text class="action-text">查看</text>
+          </view>
+        </view>
+        
+        <view class="settings-item">
+          <view class="settings-left">
+            <text class="settings-label">重置设置</text>
+            <text class="settings-desc">恢复默认配置</text>
+          </view>
+          <view class="settings-action" bindtap="resetSettings">
+            <text class="action-text">重置</text>
+          </view>
+        </view>
+      </view>
+
+    </view>
+  </view>
+</view>
+
+<!-- 关于弹窗 -->
+<view class="about-modal" wx:if="{{showAboutModal}}" bindtap="hideAboutModal">
+  <view class="about-content" catchtap="stopPropagation">
+    <view class="about-header">
+      <text class="about-title">关于 LoRa无线传输系统</text>
+      <text class="about-close" bindtap="hideAboutModal">✕</text>
+    </view>
+    <view class="about-body">
+      <view class="about-logo">
+        <text class="logo-icon">📡</text>
+      </view>
+      <view class="about-info">
+        <text class="app-name">LoRa无线传输系统</text>
+        <text class="app-version">版本 1.0.0</text>
+        <text class="app-desc">专业的LoRa无线数据传输与节点管理解决方案</text>
+      </view>
+      <view class="about-features">
+        <view class="feature-item">
+          <text class="feature-icon">🌐</text>
+          <text class="feature-text">实时数据传输</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon">📊</text>
+          <text class="feature-text">多节点管理</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon">📈</text>
+          <text class="feature-text">数据分析</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 个人信息编辑弹窗 -->
+<view class="profile-modal" wx:if="{{showProfileModal}}" bindtap="hideProfileModal">
+  <view class="profile-content" catchtap="stopPropagation">
+    <view class="profile-header">
+      <text class="profile-title">个人信息</text>
+      <text class="profile-close" bindtap="hideProfileModal">✕</text>
+    </view>
+    <view class="profile-body">
+      <view class="profile-item">
+        <text class="profile-label">头像</text>
+        <view class="avatar-section" bindtap="chooseAvatar">
+          <image class="profile-avatar" src="{{tempProfileInfo.avatar}}" mode="aspectFill"></image>
+          <text class="avatar-hint">点击更换</text>
+        </view>
+      </view>
+      <view class="profile-item">
+        <text class="profile-label">昵称</text>
+        <input 
+          class="profile-input" 
+          type="text" 
+          placeholder="请输入昵称" 
+          value="{{tempProfileInfo.nickname}}" 
+          bindinput="onNicknameInput"
+        />
+      </view>
+      <view class="profile-item">
+        <text class="profile-label">用户ID</text>
+        <input 
+          class="profile-input" 
+          type="text" 
+          placeholder="请输入用户ID" 
+          value="{{tempProfileInfo.userId}}" 
+          bindinput="onUserIdInput"
+        />
+      </view>
+    </view>
+    <view class="profile-footer">
+      <view class="profile-btn cancel-btn" bindtap="hideProfileModal">
+        <text>取消</text>
+      </view>
+      <view class="profile-btn save-btn" bindtap="saveProfileInfo">
+        <text>保存</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 联系开发者自定义弹窗 -->
+<view class="contact-modal" wx:if="{{showContactModal}}" bindtap="hideContactModal">
+  <view class="contact-content" catchtap="stopPropagation">
+    <view class="contact-header">
+      <text class="contact-title">联系开发者</text>
+      <text class="contact-close" bindtap="hideContactModal">✕</text>
+    </view>
+    <view class="contact-body">
+      <view class="contact-item">
+        <text class="contact-label">邮箱：</text>
+        <text class="contact-value">1501881273@qq.com</text>
+      </view>
+      <view class="contact-item">
+        <text class="contact-label">微信：</text>
+        <text class="contact-value">moyu0429</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,260 @@
+<view class="page-shell monitor-page">
+  <view class="hero-panel">
+    <view class="hero-top">
+      <view>
+        <view class="eyebrow">LoRa / NB-IoT 环境监测</view>
+        <view class="title">物联网环境监测系统</view>
+      </view>
+      <view class="refresh-btn" bindtap="refreshData" aria-label="刷新">
+        <text class="refresh-icon {{loadingClass}}">↻</text>
+      </view>
+    </view>
+
+    <view class="hero-status">
+      <view class="status-pill {{receivingClass}}">
+        <text class="status-dot"></text>
+        <text>{{receivingStatusText}}</text>
+      </view>
+      <view class="update-time">最近更新 {{lastUpdateTime}}</view>
+    </view>
+
+    <view class="hero-actions">
+      <view class="control-btn {{receivingClass}}" bindtap="toggleDataReceive">
+        <text class="control-icon">{{receiveControlIcon}}</text>
+        <text class="control-text">{{receiveControlText}}</text>
+      </view>
+      <view class="ghost-btn {{intervalButtonClass}}" catchtap="showIntervalModal">
+        <text>上报间隔</text>
+        <text class="ghost-value">{{reportIntervalText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="device-type-switcher">
+    <view class="type-item {{dustTypeClass}}"
+          bindtap="switchDeviceType" data-type="dust">工地扬尘</view>
+    <view class="type-item {{loraTypeClass}}"
+          bindtap="switchDeviceType" data-type="lora">LoRa 节点</view>
+  </view>
+
+  <view class="metric-grid" wx:if="{{currentDeviceType === 'dust'}}">
+    <view class="metric-card primary">
+      <text class="metric-label">PM2.5</text>
+      <view><text class="metric-value">{{dustDevice.pm25}}</text><text class="metric-unit">µg/m³</text></view>
+    </view>
+    <view class="metric-card">
+      <text class="metric-label">温度</text>
+      <view><text class="metric-value">{{dustDevice.temperature}}</text><text class="metric-unit">°C</text></view>
+    </view>
+    <view class="metric-card">
+      <text class="metric-label">湿度</text>
+      <view><text class="metric-value">{{dustDevice.humidity}}</text><text class="metric-unit">%</text></view>
+    </view>
+    <view class="metric-card">
+      <text class="metric-label">噪声</text>
+      <view><text class="metric-value">{{dustDevice.noise}}</text><text class="metric-unit">dB</text></view>
+    </view>
+  </view>
+
+  <view class="agent-summary" wx:if="{{showGatewaySummary}}">
+    <view class="summary-header">
+      <text class="summary-icon">AI</text>
+      <text class="summary-title">网关状态概览</text>
+    </view>
+    <view class="summary-content">{{gatewaySummary.summaryText}}</view>
+    <view class="summary-stats">
+      <view class="stat-item"><text class="stat-dot online"></text>在线 {{gatewaySummary.onlineNodes.length}}</view>
+      <view class="stat-item"><text class="stat-dot offline"></text>离线 {{gatewaySummary.offlineNodes.length}}</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text>{{sectionTitle}}</text>
+    <text class="section-sub">{{sectionSubTitle}}</text>
+  </view>
+
+  <view class="nodes-list">
+    <block wx:if="{{currentDeviceType === 'dust'}}">
+      <view class="node-item {{dustNodeCardClass}}"
+            data-index="0"
+            bindtap="selectNode">
+        <view class="node-main">
+          <view class="node-icon">尘</view>
+          <view>
+            <text class="node-item-title">工地扬尘监测站</text>
+            <text class="node-item-desc">颗粒物、噪声、气象综合监测</text>
+          </view>
+        </view>
+        <view class="node-right">
+          <view class="node-item-status {{dustNodeStatusClass}}">{{dustNodeStatusText}}</view>
+          <text class="node-item-arrow">›</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{currentDeviceType === 'lora'}}">
+      <view wx:for="{{loraNodes}}"
+            wx:key="id"
+            class="node-item {{item.cardClass}}"
+            data-index="{{index}}"
+            bindtap="selectNode">
+        <view class="node-main">
+          <view class="node-icon">{{index + 1}}</view>
+          <view>
+            <text class="node-item-title">{{item.name}}</text>
+            <text class="node-item-desc">温湿度 / 空气质量 / 电压</text>
+          </view>
+        </view>
+        <view class="node-right">
+          <view class="node-item-status {{item.statusClass}}">{{item.statusText}}</view>
+          <text class="node-item-arrow">›</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-bar"></view>
+    <text>正在同步设备数据...</text>
+  </view>
+
+  <view class="chat-fab" bindtap="showChatModal">
+    <text class="chat-fab-icon">AI</text>
+    <text class="chat-fab-text">助手</text>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{showNodeDetail}}" bindtap="hideNodeDetail">
+  <view class="modal-content node-detail-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <view>
+        <text class="modal-title">{{detailTitle}}</text>
+        <view class="modal-subtitle">设备实时详情</view>
+      </view>
+      <text class="modal-close" bindtap="hideNodeDetail">✕</text>
+    </view>
+    <view class="modal-body">
+      <view class="node-status-bar">
+        <view class="node-status {{detailStatusClass}}">
+          {{detailStatusText}}
+        </view>
+      </view>
+
+      <block wx:if="{{currentDeviceType === 'dust'}}">
+        <view class="node-section">
+          <view class="section-title">环境参数</view>
+          <view class="data-row"><text class="data-label">温度</text><text class="data-value">{{dustDevice.temperature}} °C</text></view>
+          <view class="data-row"><text class="data-label">湿度</text><text class="data-value">{{dustDevice.humidity}} %</text></view>
+          <view class="data-row"><text class="data-label">噪声</text><text class="data-value">{{dustDevice.noise}} dB</text></view>
+        </view>
+        <view class="node-section">
+          <view class="section-title">颗粒物</view>
+          <view class="data-row"><text class="data-label">PM2.5</text><text class="data-value">{{dustDevice.pm25}} µg/m³</text></view>
+          <view class="data-row"><text class="data-label">PM10</text><text class="data-value">{{dustDevice.pm10}} µg/m³</text></view>
+        </view>
+        <view class="node-section">
+          <view class="section-title">气象参数</view>
+          <view class="data-row"><text class="data-label">气压</text><text class="data-value">{{dustDevice.pressure}} hPa</text></view>
+          <view class="data-row"><text class="data-label">风速</text><text class="data-value">{{dustDevice.wind_speed}} m/s</text></view>
+          <view class="data-row"><text class="data-label">风向</text><text class="data-value">{{dustDevice.wind_direction}}</text></view>
+        </view>
+      </block>
+
+      <block wx:if="{{currentDeviceType === 'lora'}}">
+        <view class="node-section diagnosis-section" wx:if="{{hasSelectedNodeHealth}}">
+          <view class="section-title">健康诊断</view>
+          <view class="diagnosis-summary {{selectedNodeHealthClass}}">
+            {{selectedNodeHealth.healthSummary}}
+          </view>
+          <view class="alerts-list" wx:if="{{selectedNodeHealth.alerts.length}}">
+            <view class="alert-item" wx:for="{{selectedNodeHealth.alerts}}" wx:key="*this">
+              <text class="alert-icon">!</text>
+              <text class="alert-text">{{item}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="node-section">
+          <view class="section-title">环境监测</view>
+          <view class="data-row"><text class="data-label">温度</text><text class="data-value">{{selectedLoraNode.data.temperature}} °C</text></view>
+          <view class="data-row"><text class="data-label">湿度</text><text class="data-value">{{selectedLoraNode.data.humidity}} %</text></view>
+          <view class="data-row"><text class="data-label">CO2</text><text class="data-value">{{selectedLoraNode.data.co2}} ppm</text></view>
+          <view class="data-row"><text class="data-label">甲醛 CH2O</text><text class="data-value">{{selectedLoraNode.data.ch2o}} μg/m³</text></view>
+          <view class="data-row"><text class="data-label">TVOC</text><text class="data-value">{{selectedLoraNode.data.tvoc}} μg/m³</text></view>
+          <view class="data-row"><text class="data-label">PM2.5</text><text class="data-value">{{selectedLoraNode.data.pm25}} µg/m³</text></view>
+          <view class="data-row"><text class="data-label">PM10</text><text class="data-value">{{selectedLoraNode.data.pm10}} µg/m³</text></view>
+        </view>
+
+        <view class="node-section">
+          <view class="section-title">电压监测</view>
+          <view class="data-row"><text class="data-label">ADC1</text><text class="data-value">{{selectedLoraNode.data.adc1}} V</text></view>
+          <view class="data-row"><text class="data-label">ADC2</text><text class="data-value">{{selectedLoraNode.data.adc2}} V</text></view>
+          <view class="data-row"><text class="data-label">ADC3</text><text class="data-value">{{selectedLoraNode.data.adc3}} V</text></view>
+        </view>
+
+        <view class="node-section">
+          <view class="section-title">开关状态</view>
+          <view class="data-grid">
+            <view class="grid-item" wx:for="{{selectedSwitchStates}}" wx:key="label">
+              <text class="grid-label">{{item.label}}</text>
+              <text class="grid-value {{item.className}}">{{item.text}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view class="node-section" wx:if="{{hasDetailCreatedAt}}">
+        <view class="section-title">数据时间</view>
+        <view class="data-row">
+          <text class="data-label">记录时间</text>
+          <text class="data-value">{{detailCreatedAt}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{showChatModal}}" bindtap="hideChatModal">
+  <view class="modal-content chat-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <view>
+        <text class="modal-title">智能助手</text>
+        <view class="modal-subtitle">可询问节点状态和环境异常</view>
+      </view>
+      <text class="modal-close" bindtap="hideChatModal">✕</text>
+    </view>
+    <view class="modal-body chat-body">
+      <scroll-view class="chat-scroll" scroll-y scroll-into-view="{{lastMessageId}}">
+        <view class="chat-message {{item.role}}" wx:for="{{chatMessages}}" wx:key="id" id="msg-{{item.id}}">
+          <view class="message-content">{{item.content}}</view>
+        </view>
+        <view class="message-loading" wx:if="{{chatLoading}}">
+          <text class="loading-dot">.</text><text class="loading-dot">.</text><text class="loading-dot">.</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="chat-input-area">
+      <input class="chat-input" placeholder="问问我节点状态吧..." bindinput="onChatInput" value="{{chatInput}}" confirm-type="send" bindconfirm="sendChatMessage" />
+      <view class="chat-send-btn {{chatSendClass}}" bindtap="sendChatMessage">发送</view>
+    </view>
+  </view>
+</view>
+
+<view class="modal-mask" wx:if="{{showIntervalModal}}" bindtap="hideIntervalModal">
+  <view class="modal-content interval-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <view>
+        <text class="modal-title">设置上报间隔</text>
+        <view class="modal-subtitle">控制终端采集上报频率</view>
+      </view>
+      <text class="modal-close" bindtap="hideIntervalModal">✕</text>
+    </view>
+    <view class="modal-body">
+      <view class="interval-options">
+        <view class="interval-option {{item.className}}" wx:for="{{intervalOptions}}" wx:key="value" bindtap="setInterval" data-interval="{{item.value}}">
+          <text class="interval-text">{{item.text}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

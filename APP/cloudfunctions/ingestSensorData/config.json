@@ -1,0 +1,13 @@
+{
+  "permissions": {},
+  "triggers": [
+    {
+      "name": "httpTrigger",
+      "type": "http",
+      "config": {
+        "authType": "anonymous",
+        "method": ["GET", "POST"]
+      }
+    }
+  ]
+}

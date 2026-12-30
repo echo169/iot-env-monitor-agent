@@ -1,0 +1,103 @@
+1. 先验证基础模型可用
+保持模型服务启动，在另一终端测试聊天接口：
+curl http://127.0.0.1:8081/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messages": [
+      {"role":"system","content":"你是物联网环境监测助手。"},
+      {"role":"user","content":"用一句话介绍你的职责。"}
+    ],
+    "temperature": 0.2,
+    "max_tokens": 100
+  }'
+llama-server 提供 OpenAI 兼容聊天接口和工具调用能力，后续 Node.js 可通过 HTTP 调用它。建议始终绑定 127.0.0.1，不要直接暴露 8081 到公网。llama.cpp server 文档
+2. 先接 MCP，再考虑微调
+微调不是让智能体读取实时数据的方式。实时数据、历史数据、预测和设备控制应通过 MCP 工具获取；模型负责理解用户意图、选择工具、归纳结果。
+建议建一个独立服务，例如：
+小程序 / 网页
+      |
+agent-server.js :3001
+      |-- llama-server :8081
+      `-- iot-mcp-server :3003
+             |-- MySQL：实时数据、历史数据
+             |-- prediction-service :3002：预测
+             `-- MQTT：设备命令
+第一批 MCP 工具建议只做只读工具：
+get_latest_data(device_id)
+get_history_data(device_id, start_time, end_time, metrics)
+get_prediction(device_id, horizon)
+get_gateway_overview()
+命令功能单独做两步：
+prepare_device_command(...)  -> 返回 command_id 与风险说明
+execute_device_command(command_id, confirmed=true) -> 真正发布 MQTT
+这样模型不能因一句含糊指令就直接控制设备，同时应把操作者、时间、参数、结果写入审计表。
+3. 准备微调数据
+你当前这台服务器不适合训练；它适合运行 Qwen2.5-0.5B 的 GGUF 推理。微调放在有 NVIDIA GPU 的本机或云 GPU 上进行，推荐至少 8GB 显存，使用 QLoRA。
+训练集应是脱敏后的“问题 -> 正确答复/工具调用决策”，而非整库原始传感器数据。先准备约 500 至 2000 条高质量样本，覆盖：
+当前温湿度、PM2.5、CO2 查询
+历史趋势和时间范围理解
+预测结果解释和不确定性提示
+缺失数据、设备离线、异常值
+拒绝未确认的控制命令
+不编造数据，必须调用工具时明确调用工具
+LLaMA-Factory 支持 Qwen2.5 的 LoRA/QLoRA，以及 ShareGPT/Alpaca 格式数据集。Qwen 微调文档
+示例 data/iot_assistant.json：
+[
+  {
+    "instruction": "查询 node_1 最近一小时的 PM2.5，并判断是否异常。",
+    "input": "",
+    "output": "我会先查询 node_1 最近一小时的 PM2.5 数据，再依据阈值和趋势给出判断。"
+  }
+]
+真实部署时，最好训练成“调用指定 MCP 工具”的结构化输出，而不是训练模型虚构数值。
+4. 在 GPU 环境进行 QLoRA 微调
+在 GPU 机器而非当前服务器执行：
+git clone https://github.com/hiyouga/LLaMA-Factory.git
+cd LLaMA-Factory
+python -m venv venv
+source venv/bin/activate
+pip install -U pip
+pip install -e ".[torch,metrics]"
+下载 Hugging Face 格式的基础模型 Qwen/Qwen2.5-0.5B-Instruct，把训练数据注册进 data/dataset_info.json，然后以 QLoRA 方式训练。首轮参数建议保守：
+finetuning_type: lora
+quantization_bit: 4
+learning_rate: 1e-4
+num_train_epochs: 3
+cutoff_len: 1024
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+lora_rank: 16
+lora_alpha: 32
+留出 10% 至 20% 数据作为验证集。不要只看 loss；重点人工测试工具选择是否正确、是否会编造传感器值、是否会绕过命令确认。
+5. 合并、转换并部署模型
+训练完成后，在 GPU 机器合并 LoRA adapter 与基础模型：
+llamafactory-cli export \
+  --model_name_or_path /models/Qwen2.5-0.5B-Instruct \
+  --adapter_name_or_path /models/iot-lora \
+  --template qwen \
+  --finetuning_type lora \
+  --export_dir /models/iot-merged
+然后用 llama.cpp 的转换脚本生成 GGUF，并量化为 Q4_K_M；将最终 .gguf 上传至服务器 /opt/iot-llm/models/。Qwen 文档也给出了 LoRA 合并流程。Qwen 微调与合并说明
+部署前先保留现有基础模型，使用不同端口做对比测试；通过后再替换正式服务。
+6. 将 llama-server 设为开机自启
+验证没问题后才创建 systemd 服务 /etc/systemd/system/iot-llm.service：
+[Unit]
+Description=IoT Local LLM
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/iot-llm
+ExecStart=/opt/llama.cpp/build/bin/llama-server -m /opt/iot-llm/models/iot-assistant-q4_k_m.gguf --host 127.0.0.1 --port 8081 -c 1024 -t 2 --parallel 1 --jinja
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+启用并检查：
+systemctl daemon-reload
+systemctl enable --now iot-llm
+systemctl status iot-llm
+curl http://127.0.0.1:8081/health
+最后才修改 agent-server.js：移除外部大模型密钥调用，改为请求 http://127.0.0.1:8081/v1/chat/completions，并把 MCP 工具结果回传给模型生成回答。预测模型的训练与这个语言模型微调是两条独立链路，可以并行推进。

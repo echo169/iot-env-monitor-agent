@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="环境监测物联网管理系统" />
+    <title>环境监测管理系统</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="login-view" class="login-shell">
+      <section class="login-brand-panel">
+        <div class="brand-lockup"><div class="brand-mark">EM</div><span>EnviroMesh</span></div>
+        <div class="brand-copy"><p class="eyebrow">ENVIRONMENT INTELLIGENCE</p><h1>让环境状态<br />一目了然。</h1><p>面向现场环境监测的专业运营工作台，连接环境监测站与 LoRa 采集网络。</p></div>
+        <div class="brand-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="brand-footer">ENVIRONMENT MONITORING PLATFORM · 2026</p>
+      </section>
+      <section class="login-panel">
+        <div class="login-card">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2>登录工作台</h2>
+        <p class="muted">请输入管理账号以继续。</p>
+        <form id="login-form" class="login-form">
+          <label>账号<input id="username" autocomplete="username" required /></label>
+          <label>密码<input id="password" type="password" autocomplete="current-password" required /></label>
+          <p id="login-error" class="form-error" hidden></p>
+          <button class="primary wide" type="submit">登录系统</button>
+        </form>
+        <p class="login-note">账号由服务器 .env 中的 ADMIN_USER 与 ADMIN_PASSWORD_HASH 决定。</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="app" class="app-shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-brand"><span class="brand-mark small">EM</span><span><strong>EnviroMesh</strong><small>环境监测平台</small></span></div>
+        <nav id="nav" aria-label="主导航">
+          <button data-page="dashboard" class="nav-item active"><span>▦</span>运行总览 <em>首页</em></button>
+          <button data-page="devices" class="nav-item"><span>◫</span>设备管理</button>
+          <button data-page="history" class="nav-item"><span>⌁</span>历史分析</button>
+          <button data-page="alerts" class="nav-item"><span>△</span>告警中心 <b id="nav-alert-count" hidden>0</b></button>
+          <button data-page="prediction" class="nav-item"><span>↗</span>趋势预测</button>
+          <button data-page="assistant" class="nav-item"><span>✦</span>智能助手</button>
+          <button data-page="settings" class="nav-item"><span>⚙</span>系统设置</button>
+        </nav>
+        <div class="sidebar-foot"><span id="service-dot" class="status-dot pending"></span><span><span id="service-status-text">正在连接</span><br /><small>MONITORING NETWORK</small></span></div>
+      </aside>
+      <section class="workspace">
+        <header class="topbar">
+          <div><p id="page-kicker" class="eyebrow">SYSTEM OPERATIONS</p><h2 id="page-title">运行总览</h2></div>
+          <div class="topbar-actions"><span id="sync-state" class="sync-state">等待同步</span><button id="refresh-button" class="icon-button" title="刷新数据">↻</button><span class="avatar">管</span><button id="logout-button" class="text-button">退出</button></div>
+        </header>
+        <div id="toast" class="toast" hidden></div>
+        <div id="view" class="view"></div>
+      </section>
+    </div>
+    <div id="modal-root"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

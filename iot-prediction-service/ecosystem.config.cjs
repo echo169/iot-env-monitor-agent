@@ -1,0 +1,1 @@
+module.exports = { apps: [{ name: 'iot-prediction-api', script: 'venv/bin/uvicorn', args: 'app:app --host 127.0.0.1 --port 3002 --workers 1', cwd: '/opt/iot-prediction-service', interpreter: 'none', max_memory_restart: '420M', env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } }] };

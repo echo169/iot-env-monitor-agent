@@ -1,0 +1,45 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/history/index",
+    "pages/debug/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "backgroundColor": "#EEF7F4",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0F5F55",
+    "navigationBarTitleText": "LoRa传感器监测",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#7B8B86",
+    "selectedColor": "#0F8F7A",
+    "backgroundColor": "#FAFFFD",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/icons/home.png",
+        "selectedIconPath": "images/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/debug/index",
+        "text": "调试",
+        "iconPath": "images/icons/business.png",
+        "selectedIconPath": "images/icons/business-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "images/icons/usercenter.png",
+        "selectedIconPath": "images/icons/usercenter-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": []
+}

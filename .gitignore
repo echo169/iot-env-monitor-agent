@@ -1,0 +1,83 @@
+# ===== 依赖 / 虚拟环境 =====
+node_modules/
+.npm-cache/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.cache/
+
+# ===== 环境变量与密钥 =====
+.env
+.env.*
+!.env.example
+env.txt
+*.pem
+*.key
+*.p12
+*.keystore
+id_rsa*
+id_ed25519*
+.ssh/
+iot_secrets.h
+
+# ===== 内部文件 / 本地配置 =====
+iot-backend/README.txt
+.agents/
+APP/project.private.config.json
+APP/cloud1-*/
+document/敏感信息修改记录.md
+
+# ===== 备份 / 日志 =====
+*.bak
+*.bak.*
+*.old
+*.orig
+*.log
+
+# ===== 系统 / IDE =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.uvguix.*
+*.uvoptx
+
+# ===== Keil / 嵌入式构建产物 =====
+Objects/
+Listings/
+Debug/
+Release/
+build/
+*.axf
+*.bin
+*.hex
+*.elf
+*.o
+*.d
+*.crf
+*.dep
+*.lnp
+*.map
+*.htm
+*.build_log.htm
+
+# ===== 数据 =====
+iot-prediction-service/data/*.csv
+!iot-prediction-service/data/sample_*.csv
+
+# ===== 可选：如果以后模型很大 =====
+# *.onnx
+# *.gguf
+
+# Public repo: never include hardware source
+Gateway_4G/
+Gateway_wifi/
+Node1_0x0001/
+Node2_0x0002/
+Node3_0x0003/
+Node4_0x0004/
+Node5_0x0005/
+Node6_0x0006/
+Node7_0x0007/
+
