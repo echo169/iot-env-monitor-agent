@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const webRoot = path.resolve(__dirname, '../../iot-web-admin');
+const webRoot = path.resolve(__dirname, '../iot-web-admin');
 const port = Number(process.env.PREVIEW_PORT || 4174);
 const indexHtml = fs.readFileSync(path.join(webRoot, 'index.html'), 'utf8');
 
